@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultar Vagas</title>
+
+    <script>
+        function Consultar() {
+            let entrada = document.getElementById("entrada").value;
+            let dias = document.getElementById("dias").value;
+            let banheiro = document.getElementById("banheiro").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    let lista = document.getElementById("lista");
+                    lista.innerHTML = "";
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+
+                    if (objRetorno.vagas.length > 0) {
+                        let tabela = document.createElement("table");
+                        tabela.setAttribute("border", "1");
+
+                        let cabecalho = document.createElement("tr");
+                        let titulos = ["IDcama", "Quarto", "Banheiro", "Número", "Posição", "Características", "Diária", "Total do período", "Quarto inteiro livre"];
+
+                        for (let i = 0; i < titulos.length; i++) {
+                            let th = document.createElement("th");
+                            th.appendChild(document.createTextNode(titulos[i]));
+                            cabecalho.appendChild(th);
+                        }
+
+                        tabela.appendChild(cabecalho);
+
+                        for (let i = 0; i < objRetorno.vagas.length; i++) {
+                            let x = objRetorno.vagas[i];
+                            let campos = [x.IDcama, x.quarto, x.banheiro, x.numero, x.posicao, x.caracteristicas, x.diaria, x.total, x.quartoInteiro];
+                            let tr = document.createElement("tr");
+
+                            for (let j = 0; j < campos.length; j++) {
+                                let td = document.createElement("td");
+                                td.appendChild(document.createTextNode(campos[j]));
+                                tr.appendChild(td);
+                            }
+
+                            tabela.appendChild(tr);
+                        }
+
+                        lista.appendChild(tabela);
+                    }
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "consultar_vagas.php?entrada=" + encodeURIComponent(entrada) + "&dias=" + encodeURIComponent(dias) + "&banheiro=" + encodeURIComponent(banheiro));
+
+            xmlhttp.send();
+        }
+    </script>
+</head>
+
+<body>
+
+    <h1>Consultar Vagas</h1>
+
+    <form action="" method="GET" name="frmConsultar" id="frmConsultar">
+        Data de entrada (a diária começa ao meio-dia): <input type="date" name="entrada" id="entrada">
+        <br><br>
+        Quantidade de dias: <input type="text" name="dias" id="dias">
+        <br><br>
+        Banheiro (sim, nao ou vazio = tanto faz): <input type="text" name="banheiro" id="banheiro">
+        <br><br>
+        <input type="button" value="Consultar" onclick="Consultar()">
+    </form>
+
+    <br>
+
+    <div id="msg"></div>
+
+    <div id="lista"></div>
+
+</body>
+</html>

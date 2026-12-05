@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Reservar</title>
+
+    <script>
+        function ReservarVaga() {
+            let IDcliente = document.getElementById("IDclienteVaga").value;
+            let IDcama = document.getElementById("IDcamaVaga").value;
+            let entrada = document.getElementById("entradaVaga").value;
+            let dias = document.getElementById("diasVaga").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "reservar.php?acao=reservarVaga&IDcliente=" + encodeURIComponent(IDcliente) + "&IDcama=" + encodeURIComponent(IDcama) + "&entrada=" + encodeURIComponent(entrada) + "&dias=" + encodeURIComponent(dias));
+
+            xmlhttp.send();
+        }
+
+        function ReservarQuarto() {
+            let IDcliente = document.getElementById("IDclienteQuarto").value;
+            let IDquarto = document.getElementById("IDquartoQuarto").value;
+            let entrada = document.getElementById("entradaQuarto").value;
+            let dias = document.getElementById("diasQuarto").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "reservar.php?acao=reservarQuarto&IDcliente=" + encodeURIComponent(IDcliente) + "&IDquarto=" + encodeURIComponent(IDquarto) + "&entrada=" + encodeURIComponent(entrada) + "&dias=" + encodeURIComponent(dias));
+
+            xmlhttp.send();
+        }
+    </script>
+</head>
+
+<body>
+
+    <h1>Reservar</h1>
+
+    <div id="msg"></div>
+
+    <h2>Reservar uma vaga</h2>
+    <form action="" method="GET" name="frmVaga" id="frmVaga">
+        IDcliente: <input type="text" name="IDclienteVaga" id="IDclienteVaga">
+        <br><br>
+        IDcama (vaga): <input type="text" name="IDcamaVaga" id="IDcamaVaga">
+        <br><br>
+        Data de entrada: <input type="date" name="entradaVaga" id="entradaVaga">
+        <br><br>
+        Quantidade de dias: <input type="text" name="diasVaga" id="diasVaga">
+        <br><br>
+        <input type="button" value="Reservar vaga" onclick="ReservarVaga()">
+    </form>
+
+    <br>
+
+    <h2>Reservar um quarto inteiro (todas as camas)</h2>
+    <form action="" method="GET" name="frmQuarto" id="frmQuarto">
+        IDcliente: <input type="text" name="IDclienteQuarto" id="IDclienteQuarto">
+        <br><br>
+        IDquarto: <input type="text" name="IDquartoQuarto" id="IDquartoQuarto">
+        <br><br>
+        Data de entrada: <input type="date" name="entradaQuarto" id="entradaQuarto">
+        <br><br>
+        Quantidade de dias: <input type="text" name="diasQuarto" id="diasQuarto">
+        <br><br>
+        <input type="button" value="Reservar quarto" onclick="ReservarQuarto()">
+    </form>
+
+</body>
+</html>

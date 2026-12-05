@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD Característica</title>
+
+    <script>
+        function Incluir() {
+            let IDcaracteristica = document.getElementById("IDcaracteristicaIncluir").value;
+            let IDcama = document.getElementById("IDcamaIncluir").value;
+            let IDquarto = document.getElementById("IDquartoIncluir").value;
+            let nome = document.getElementById("nomeIncluir").value;
+            let descricao = document.getElementById("descricaoIncluir").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_caracteristica.php?acao=incluir&IDcaracteristica=" + encodeURIComponent(IDcaracteristica) + "&IDcama=" + encodeURIComponent(IDcama) + "&IDquarto=" + encodeURIComponent(IDquarto) + "&nome=" + encodeURIComponent(nome) + "&descricao=" + encodeURIComponent(descricao));
+
+            xmlhttp.send();
+        }
+
+        function Buscar() {
+            let IDcaracteristica = document.getElementById("IDcaracteristicaBuscar").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+
+                    if (objRetorno.encontrou == "sim") {
+                        document.getElementById("IDcaracteristicaEditar").value = objRetorno.IDcaracteristica;
+                        document.getElementById("nomeEditar").value = objRetorno.nome;
+                        document.getElementById("descricaoEditar").value = objRetorno.descricao;
+                        document.getElementById("msg").innerHTML = "Característica encontrada!";
+                        document.getElementById("frmEditar").style.display = "block";
+                    } else {
+                        document.getElementById("frmEditar").style.display = "none";
+                        document.getElementById("msg").innerHTML = "Característica não encontrada.";
+                    }
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_caracteristica.php?acao=buscar&IDcaracteristica=" + encodeURIComponent(IDcaracteristica));
+
+            xmlhttp.send();
+        }
+
+        function Salvar() {
+            let IDcaracteristica = document.getElementById("IDcaracteristicaEditar").value;
+            let nome = document.getElementById("nomeEditar").value;
+            let descricao = document.getElementById("descricaoEditar").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                    document.getElementById("frmEditar").style.display = "none";
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_caracteristica.php?acao=salvar&IDcaracteristica=" + encodeURIComponent(IDcaracteristica) + "&nome=" + encodeURIComponent(nome) + "&descricao=" + encodeURIComponent(descricao));
+
+            xmlhttp.send();
+        }
+
+        function Excluir() {
+            let IDcaracteristica = document.getElementById("IDcaracteristicaExcluir").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_caracteristica.php?acao=excluir&IDcaracteristica=" + encodeURIComponent(IDcaracteristica));
+
+            xmlhttp.send();
+        }
+
+        function Listar() {
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    let lista = document.getElementById("lista");
+                    lista.innerHTML = "";
+
+                    let tabela = document.createElement("table");
+                    tabela.setAttribute("border", "1");
+
+                    let cabecalho = document.createElement("tr");
+                    let titulos = ["IDcaracteristica", "IDcama", "IDquarto", "Nome", "Descrição"];
+
+                    for (let i = 0; i < titulos.length; i++) {
+                        let th = document.createElement("th");
+                        th.appendChild(document.createTextNode(titulos[i]));
+                        cabecalho.appendChild(th);
+                    }
+
+                    tabela.appendChild(cabecalho);
+
+                    for (let i = 0; i < objRetorno.length; i++) {
+                        let x = objRetorno[i];
+                        let campos = [x.IDcaracteristica, x.IDcama, x.IDquarto, x.nome, x.descricao];
+                        let tr = document.createElement("tr");
+
+                        for (let j = 0; j < campos.length; j++) {
+                            let td = document.createElement("td");
+                            td.appendChild(document.createTextNode(campos[j]));
+                            tr.appendChild(td);
+                        }
+
+                        tabela.appendChild(tr);
+                    }
+
+                    lista.appendChild(tabela);
+                } else if (this.readyState == 4) {
+                    document.getElementById("lista").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_caracteristica.php?acao=listar");
+
+            xmlhttp.send();
+        }
+    </script>
+</head>
+
+<body>
+
+    <h1>CRUD Característica da Cama</h1>
+
+    <div id="msg"></div>
+
+    <h2>Incluir Característica</h2>
+    <form action="" method="GET" name="frmIncluir" id="frmIncluir">
+        IDcaracteristica: <input type="text" name="IDcaracteristicaIncluir" id="IDcaracteristicaIncluir">
+        <br><br>
+        IDcama: <input type="text" name="IDcamaIncluir" id="IDcamaIncluir">
+        <br><br>
+        IDquarto: <input type="text" name="IDquartoIncluir" id="IDquartoIncluir">
+        <br><br>
+        Nome da característica (ex.: perto da janela, sol da manhã): <input type="text" name="nomeIncluir" id="nomeIncluir">
+        <br><br>
+        Descrição: <input type="text" name="descricaoIncluir" id="descricaoIncluir">
+        <br><br>
+        <input type="button" value="Incluir" onclick="Incluir()">
+    </form>
+
+    <br>
+
+    <h2>Buscar Característica para Alterar</h2>
+    <form action="" method="GET" name="frmBuscar" id="frmBuscar">
+        IDcaracteristica: <input type="text" name="IDcaracteristicaBuscar" id="IDcaracteristicaBuscar">
+        <br><br>
+        <input type="button" value="Buscar" onclick="Buscar()">
+    </form>
+
+    <form action="" method="GET" name="frmEditar" id="frmEditar" style="display: none;">
+        <h3>Editar Característica</h3>
+
+        <input type="hidden" name="IDcaracteristicaEditar" id="IDcaracteristicaEditar">
+
+        Nome da característica: <input type="text" name="nomeEditar" id="nomeEditar">
+        <br><br>
+        Descrição: <input type="text" name="descricaoEditar" id="descricaoEditar">
+        <br><br>
+        <input type="button" value="Salvar Alteração" onclick="Salvar()">
+    </form>
+
+    <br>
+
+    <h2>Excluir Característica</h2>
+    <form action="" method="GET" name="frmExcluir" id="frmExcluir">
+        IDcaracteristica: <input type="text" name="IDcaracteristicaExcluir" id="IDcaracteristicaExcluir">
+        <br><br>
+        <input type="button" value="Excluir" onclick="Excluir()">
+    </form>
+
+    <br>
+
+    <h2>Listar Características</h2>
+    <form action="" method="GET" name="frmListar" id="frmListar">
+        <input type="button" value="Listar" onclick="Listar()">
+    </form>
+
+    <br>
+
+    <div id="lista"></div>
+
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD Quarto</title>
+
+    <script>
+        function Incluir() {
+            let IDquarto = document.getElementById("IDquartoIncluir").value;
+            let nome = document.getElementById("nomeIncluir").value;
+            let capacidade = document.getElementById("capacidadeIncluir").value;
+            let banheiro = document.getElementById("banheiroIncluir").value;
+            let diaria = document.getElementById("diariaIncluir").value;
+            let descricao = document.getElementById("descricaoIncluir").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_quarto.php?acao=incluir&IDquarto=" + encodeURIComponent(IDquarto) + "&nome=" + encodeURIComponent(nome) + "&capacidade=" + encodeURIComponent(capacidade) + "&banheiro=" + encodeURIComponent(banheiro) + "&diaria=" + encodeURIComponent(diaria) + "&descricao=" + encodeURIComponent(descricao));
+
+            xmlhttp.send();
+        }
+
+        function Buscar() {
+            let IDquarto = document.getElementById("IDquartoBuscar").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+
+                    if (objRetorno.encontrou == "sim") {
+                        document.getElementById("IDquartoEditar").value = objRetorno.IDquarto;
+                        document.getElementById("nomeEditar").value = objRetorno.nome;
+                        document.getElementById("capacidadeEditar").value = objRetorno.capacidade;
+                        document.getElementById("banheiroEditar").value = objRetorno.banheiro;
+                        document.getElementById("diariaEditar").value = objRetorno.diaria;
+                        document.getElementById("descricaoEditar").value = objRetorno.descricao;
+                        document.getElementById("msg").innerHTML = "Quarto encontrado!";
+                        document.getElementById("frmEditar").style.display = "block";
+                    } else {
+                        document.getElementById("frmEditar").style.display = "none";
+                        document.getElementById("msg").innerHTML = "Quarto não encontrado.";
+                    }
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_quarto.php?acao=buscar&IDquarto=" + encodeURIComponent(IDquarto));
+
+            xmlhttp.send();
+        }
+
+        function Salvar() {
+            let IDquarto = document.getElementById("IDquartoEditar").value;
+            let nome = document.getElementById("nomeEditar").value;
+            let capacidade = document.getElementById("capacidadeEditar").value;
+            let banheiro = document.getElementById("banheiroEditar").value;
+            let diaria = document.getElementById("diariaEditar").value;
+            let descricao = document.getElementById("descricaoEditar").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                    document.getElementById("frmEditar").style.display = "none";
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_quarto.php?acao=salvar&IDquarto=" + encodeURIComponent(IDquarto) + "&nome=" + encodeURIComponent(nome) + "&capacidade=" + encodeURIComponent(capacidade) + "&banheiro=" + encodeURIComponent(banheiro) + "&diaria=" + encodeURIComponent(diaria) + "&descricao=" + encodeURIComponent(descricao));
+
+            xmlhttp.send();
+        }
+
+        function Excluir() {
+            let IDquarto = document.getElementById("IDquartoExcluir").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_quarto.php?acao=excluir&IDquarto=" + encodeURIComponent(IDquarto));
+
+            xmlhttp.send();
+        }
+
+        function Listar() {
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    let lista = document.getElementById("lista");
+                    lista.innerHTML = "";
+
+                    let tabela = document.createElement("table");
+                    tabela.setAttribute("border", "1");
+
+                    let cabecalho = document.createElement("tr");
+                    let titulos = ["IDquarto", "Nome", "Capacidade", "Banheiro", "Diária", "Descrição"];
+
+                    for (let i = 0; i < titulos.length; i++) {
+                        let th = document.createElement("th");
+                        th.appendChild(document.createTextNode(titulos[i]));
+                        cabecalho.appendChild(th);
+                    }
+
+                    tabela.appendChild(cabecalho);
+
+                    for (let i = 0; i < objRetorno.length; i++) {
+                        let x = objRetorno[i];
+                        let campos = [x.IDquarto, x.nome, x.capacidade, x.banheiro, x.diaria, x.descricao];
+                        let tr = document.createElement("tr");
+
+                        for (let j = 0; j < campos.length; j++) {
+                            let td = document.createElement("td");
+                            td.appendChild(document.createTextNode(campos[j]));
+                            tr.appendChild(td);
+                        }
+
+                        tabela.appendChild(tr);
+                    }
+
+                    lista.appendChild(tabela);
+                } else if (this.readyState == 4) {
+                    document.getElementById("lista").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_quarto.php?acao=listar");
+
+            xmlhttp.send();
+        }
+    </script>
+</head>
+
+<body>
+
+    <h1>CRUD Quarto</h1>
+
+    <div id="msg"></div>
+
+    <h2>Incluir Quarto</h2>
+    <form action="" method="GET" name="frmIncluir" id="frmIncluir">
+        IDquarto: <input type="text" name="IDquartoIncluir" id="IDquartoIncluir">
+        <br><br>
+        Nome: <input type="text" name="nomeIncluir" id="nomeIncluir">
+        <br><br>
+        Capacidade (4, 8 ou 12 vagas): <input type="text" name="capacidadeIncluir" id="capacidadeIncluir">
+        <br><br>
+        Banheiro (sim ou nao): <input type="text" name="banheiroIncluir" id="banheiroIncluir">
+        <br><br>
+        Diária por vaga: <input type="text" name="diariaIncluir" id="diariaIncluir">
+        <br><br>
+        Descrição: <input type="text" name="descricaoIncluir" id="descricaoIncluir">
+        <br><br>
+        <input type="button" value="Incluir" onclick="Incluir()">
+    </form>
+
+    <br>
+
+    <h2>Buscar Quarto para Alterar</h2>
+    <form action="" method="GET" name="frmBuscar" id="frmBuscar">
+        IDquarto: <input type="text" name="IDquartoBuscar" id="IDquartoBuscar">
+        <br><br>
+        <input type="button" value="Buscar" onclick="Buscar()">
+    </form>
+
+    <form action="" method="GET" name="frmEditar" id="frmEditar" style="display: none;">
+        <h3>Editar Quarto</h3>
+
+        <input type="hidden" name="IDquartoEditar" id="IDquartoEditar">
+
+        Nome: <input type="text" name="nomeEditar" id="nomeEditar">
+        <br><br>
+        Capacidade (4, 8 ou 12 vagas): <input type="text" name="capacidadeEditar" id="capacidadeEditar">
+        <br><br>
+        Banheiro (sim ou nao): <input type="text" name="banheiroEditar" id="banheiroEditar">
+        <br><br>
+        Diária por vaga: <input type="text" name="diariaEditar" id="diariaEditar">
+        <br><br>
+        Descrição: <input type="text" name="descricaoEditar" id="descricaoEditar">
+        <br><br>
+        <input type="button" value="Salvar Alteração" onclick="Salvar()">
+    </form>
+
+    <br>
+
+    <h2>Excluir Quarto</h2>
+    <form action="" method="GET" name="frmExcluir" id="frmExcluir">
+        IDquarto: <input type="text" name="IDquartoExcluir" id="IDquartoExcluir">
+        <br><br>
+        <input type="button" value="Excluir" onclick="Excluir()">
+    </form>
+
+    <br>
+
+    <h2>Listar Quartos</h2>
+    <form action="" method="GET" name="frmListar" id="frmListar">
+        <input type="button" value="Listar" onclick="Listar()">
+    </form>
+
+    <br>
+
+    <div id="lista"></div>
+
+</body>
+</html>

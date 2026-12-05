@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD Cliente</title>
+
+    <script>
+        function Incluir() {
+            let IDcliente = document.getElementById("IDclienteIncluir").value;
+            let nome = document.getElementById("nomeIncluir").value;
+            let email = document.getElementById("emailIncluir").value;
+            let documento = document.getElementById("documentoIncluir").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_cliente.php?acao=incluir&IDcliente=" + encodeURIComponent(IDcliente) + "&nome=" + encodeURIComponent(nome) + "&email=" + encodeURIComponent(email) + "&documento=" + encodeURIComponent(documento));
+
+            xmlhttp.send();
+        }
+
+        function Buscar() {
+            let IDcliente = document.getElementById("IDclienteBuscar").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+
+                    if (objRetorno.encontrou == "sim") {
+                        document.getElementById("IDclienteEditar").value = objRetorno.IDcliente;
+                        document.getElementById("nomeEditar").value = objRetorno.nome;
+                        document.getElementById("emailEditar").value = objRetorno.email;
+                        document.getElementById("documentoEditar").value = objRetorno.documento;
+                        document.getElementById("msg").innerHTML = "Cliente encontrado!";
+                        document.getElementById("frmEditar").style.display = "block";
+                    } else {
+                        document.getElementById("frmEditar").style.display = "none";
+                        document.getElementById("msg").innerHTML = "Cliente não encontrado.";
+                    }
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_cliente.php?acao=buscar&IDcliente=" + encodeURIComponent(IDcliente));
+
+            xmlhttp.send();
+        }
+
+        function Salvar() {
+            let IDcliente = document.getElementById("IDclienteEditar").value;
+            let nome = document.getElementById("nomeEditar").value;
+            let email = document.getElementById("emailEditar").value;
+            let documento = document.getElementById("documentoEditar").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                    document.getElementById("frmEditar").style.display = "none";
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_cliente.php?acao=salvar&IDcliente=" + encodeURIComponent(IDcliente) + "&nome=" + encodeURIComponent(nome) + "&email=" + encodeURIComponent(email) + "&documento=" + encodeURIComponent(documento));
+
+            xmlhttp.send();
+        }
+
+        function Excluir() {
+            let IDcliente = document.getElementById("IDclienteExcluir").value;
+
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    document.getElementById("msg").innerHTML = objRetorno.msg;
+                } else if (this.readyState == 4) {
+                    document.getElementById("msg").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_cliente.php?acao=excluir&IDcliente=" + encodeURIComponent(IDcliente));
+
+            xmlhttp.send();
+        }
+
+        function Listar() {
+            let xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    let objRetorno = JSON.parse(this.responseText);
+                    let lista = document.getElementById("lista");
+                    lista.innerHTML = "";
+
+                    let tabela = document.createElement("table");
+                    tabela.setAttribute("border", "1");
+
+                    let cabecalho = document.createElement("tr");
+                    let titulos = ["IDcliente", "Nome", "E-mail", "Documento"];
+
+                    for (let i = 0; i < titulos.length; i++) {
+                        let th = document.createElement("th");
+                        th.appendChild(document.createTextNode(titulos[i]));
+                        cabecalho.appendChild(th);
+                    }
+
+                    tabela.appendChild(cabecalho);
+
+                    for (let i = 0; i < objRetorno.length; i++) {
+                        let x = objRetorno[i];
+                        let campos = [x.IDcliente, x.nome, x.email, x.documento];
+                        let tr = document.createElement("tr");
+
+                        for (let j = 0; j < campos.length; j++) {
+                            let td = document.createElement("td");
+                            td.appendChild(document.createTextNode(campos[j]));
+                            tr.appendChild(td);
+                        }
+
+                        tabela.appendChild(tr);
+                    }
+
+                    lista.appendChild(tabela);
+                } else if (this.readyState == 4) {
+                    document.getElementById("lista").innerHTML = "Erro na requisição: " + this.status;
+                }
+            }
+
+            xmlhttp.open("GET", "crud_cliente.php?acao=listar");
+
+            xmlhttp.send();
+        }
+    </script>
+</head>
+
+<body>
+
+    <h1>CRUD Cliente</h1>
+
+    <div id="msg"></div>
+
+    <h2>Incluir Cliente</h2>
+    <form action="" method="GET" name="frmIncluir" id="frmIncluir">
+        IDcliente: <input type="text" name="IDclienteIncluir" id="IDclienteIncluir">
+        <br><br>
+        Nome: <input type="text" name="nomeIncluir" id="nomeIncluir">
+        <br><br>
+        E-mail: <input type="text" name="emailIncluir" id="emailIncluir">
+        <br><br>
+        Documento (CPF ou passaporte): <input type="text" name="documentoIncluir" id="documentoIncluir">
+        <br><br>
+        <input type="button" value="Incluir" onclick="Incluir()">
+    </form>
+
+    <br>
+
+    <h2>Buscar Cliente para Alterar</h2>
+    <form action="" method="GET" name="frmBuscar" id="frmBuscar">
+        IDcliente: <input type="text" name="IDclienteBuscar" id="IDclienteBuscar">
+        <br><br>
+        <input type="button" value="Buscar" onclick="Buscar()">
+    </form>
+
+    <form action="" method="GET" name="frmEditar" id="frmEditar" style="display: none;">
+        <h3>Editar Cliente</h3>
+
+        <input type="hidden" name="IDclienteEditar" id="IDclienteEditar">
+
+        Nome: <input type="text" name="nomeEditar" id="nomeEditar">
+        <br><br>
+        E-mail: <input type="text" name="emailEditar" id="emailEditar">
+        <br><br>
+        Documento (CPF ou passaporte): <input type="text" name="documentoEditar" id="documentoEditar">
+        <br><br>
+        <input type="button" value="Salvar Alteração" onclick="Salvar()">
+    </form>
+
+    <br>
+
+    <h2>Excluir Cliente</h2>
+    <form action="" method="GET" name="frmExcluir" id="frmExcluir">
+        IDcliente: <input type="text" name="IDclienteExcluir" id="IDclienteExcluir">
+        <br><br>
+        <input type="button" value="Excluir" onclick="Excluir()">
+    </form>
+
+    <br>
+
+    <h2>Listar Clientes</h2>
+    <form action="" method="GET" name="frmListar" id="frmListar">
+        <input type="button" value="Listar" onclick="Listar()">
+    </form>
+
+    <br>
+
+    <div id="lista"></div>
+
+</body>
+</html>
